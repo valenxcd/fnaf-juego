@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego Simple de FNAF</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+        #game {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        #office {
+            background-color: #333;
+            padding: 20px;
+            border: 2px solid #fff;
+            margin-bottom: 20px;
+        }
+        button {
+            background-color: #555;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #777;
+        }
+        #cameras {
+            display: none;
+            background-color: #222;
+            padding: 20px;
+            border: 2px solid #fff;
+        }
+        #jumpscare {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: red;
+            color: yellow;
+            font-size: 50px;
+            text-align: center;
+            padding-top: 200px;
+        }
+    </style>
+</head>
+<body>
+    <div id="game">
+        <h1>Juego Simple de FNAF</h1>
+        <p>¡Sobrevive la noche! Monitorea las cámaras, cierra las puertas y administra la energía.</p>
+        <div id="office">
+            <p>Oficina: Energía: <span id="power">100</span>% | Hora: <span id="time">12:00 AM</span></p>
+            <button id="checkCameras">Ver Cámaras</button>
+            <button id="closeLeftDoor">Cerrar Puerta Izquierda</button>
+            <button id="closeRightDoor">Cerrar Puerta Derecha</button>
+            <button id="useLight">Usar Luz</button>
+        </div>
+        <div id="cameras">
+            <p>Cámaras: ¡Hay movimiento en la cocina!</p>
+            <button id="backToOffice">Volver a la Oficina</button>
+        </div>
+        <div id="jumpscare">
+            ¡JUMPSCARE! ¡Perdiste!
+            <br><button onclick="location.reload()">Reiniciar</button>
+        </div>
+    </div>
+
+    <script>
+        let power = 100;
+        let time = 0; // en minutos
+        let leftDoorClosed = false;
+        let rightDoorClosed = false;
+        let gameInterval;
+
+        function updateDisplay() {
+            document.getElementById('power').textContent = power;
+            let hours = Math.floor(time / 60) + 12;
+            let minutes = time % 60;
+            document.getElementById('time').textContent = `${hours}:${minutes.toString().padStart(2, '0')} AM`;
+        }
+
+        function startGame() {
+            gameInterval = setInterval(() => {
+                time += 1;
+                power -= 1; // consume energía
+                if (power <= 0) {
+                    document.getElementById('jumpscare').style.display = 'block';
+                    clearInterval(gameInterval);
+                }
+                if (time >= 480) { // 8 horas
+                    alert('¡Sobreviviste la noche!');
+                    clearInterval(gameInterval);
+                }
+                // Simular jumpscare aleatorio
+                if (Math.random() < 0.01 && !leftDoorClosed && !rightDoorClosed) {
+                    document.getElementById('jumpscare').style.display = 'block';
+                    clearInterval(gameInterval);
+                }
+                updateDisplay();
+            }, 1000); // cada segundo
+        }
+
+        document.getElementById('checkCameras').addEventListener('click', () => {
+            document.getElementById('office').style.display = 'none';
+            document.getElementById('cameras').style.display = 'block';
+            power -= 5; // consume energía
+            updateDisplay();
+        });
+
+        document.getElementById('backToOffice').addEventListener('click', () => {
+            document.getElementById('cameras').style.display = 'none';
+            document.getElementById('office').style.display = 'block';
+        });
+
+        document.getElementById('closeLeftDoor').addEventListener('click', () => {
+            leftDoorClosed = !leftDoorClosed;
+            power -= 10;
+            updateDisplay();
+        });
+
+        document.getElementById('closeRightDoor').addEventListener('click', () => {
+            rightDoorClosed = !rightDoorClosed;
+            power -= 10;
+            updateDisplay();
+        });
+
+        document.getElementById('useLight').addEventListener('click', () => {
+            power -= 5;
+            updateDisplay();
+        });
+
+        startGame();
+    </script>
+</body>
+</html>
